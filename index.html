@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Turnos Barbería</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div>
+        <div class="title">Turnos</div>
+        <div id="shiftInfo" class="subtitle">—</div>
+      </div>
+      <div class="right">
+        <button id="resetBtn" class="ghost" title="Reiniciar día">Reiniciar</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="panel statusPanel">
+        <div class="panelHead">
+          <div>
+            <div class="panelTitle">Estado</div>
+            <div id="statusLine" class="panelSub">—</div>
+          </div>
+          <div class="chipRow">
+            <div id="chipColor" class="chip">—</div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="k">Ahora</div>
+            <div id="nowTime" class="v">--:--</div>
+          </div>
+          <div class="metric">
+            <div class="k">Proyección fin</div>
+            <div id="projEnd" class="v">--:--</div>
+          </div>
+          <div class="metric">
+            <div class="k">Límite</div>
+            <div id="shiftEnd" class="v">--:--</div>
+          </div>
+        </div>
+
+        <div class="muted" style="margin-top:12px;">
+          Controles abajo: finalizar · iniciar · a espera
+        </div>
+      </section>
+
+      <section class="panel workPanel">
+        <div class="panelHead">
+          <div>
+            <div class="panelTitle">En curso</div>
+            <div class="panelSub">Manual: vos iniciás y vos finalizás.</div>
+          </div>
+        </div>
+
+        <div id="activeCard" class="activeCard empty">
+          <div class="muted">Sin servicio en curso.</div>
+        </div>
+
+        <div class="split">
+          <div>
+            <div class="panelTitle small">Paralelos (Color/Permanente)</div>
+            <div id="bgList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel queuePanel">
+        <div class="panelHead">
+          <div>
+            <div class="panelTitle">Lista de espera</div>
+            <div id="queueSub" class="panelSub">0 en espera</div>
+          </div>
+        </div>
+        <div id="queueList" class="list"></div>
+      </section>
+    </main>
+
+    <!-- Dock inferior: finalizar (izq) · iniciar (centro) · espera (der) -->
+    <nav class="dock" aria-label="Controles">
+      <button id="finishBtn" class="dockBtn dockLeft" aria-label="Finalizar actual" title="Finalizar" disabled>
+        <span class="dockIcon">■</span>
+        <span class="dockText">Finalizar</span>
+      </button>
+
+      <button id="fab" class="dockBtn dockCenter" aria-label="Iniciar servicio" title="Iniciar">
+        <span class="dockIcon">▶</span>
+        <span class="dockText">Iniciar</span>
+      </button>
+
+      <button id="addClientBtn" class="dockBtn dockRight" aria-label="Agregar a espera" title="Espera">
+        <span class="dockIcon">＋</span>
+        <span class="dockText">Espera</span>
+      </button>
+    </nav>
+
+    <!-- Menú de inicio (2 pasos: velocidad -> servicio) -->
+    <div id="radialOverlay" class="overlay" hidden>
+      <div class="overlayBg"></div>
+      <div class="radialWrap" role="dialog" aria-modal="true" aria-label="Seleccionar velocidad y servicio">
+        <div class="radialTop">
+          <div id="radialTitle" class="radialTitle">Elegí velocidad</div>
+          <button id="radialClose" class="radialX" aria-label="Cerrar">✕</button>
+        </div>
+
+        <!-- Paso 1: velocidad -->
+        <div id="speedStep" class="step" role="group" aria-label="Velocidad">
+          <div class="bubbleRow">
+            <button class="bubble speedBubble" data-speed="rapido">Rápido</button>
+            <button class="bubble speedBubble selected" data-speed="normal">Normal</button>
+            <button class="bubble speedBubble" data-speed="lento">Lento</button>
+          </div>
+          <div class="stepHint muted">Tocá una velocidad para seguir.</div>
+        </div>
+
+        <!-- Paso 2: servicio -->
+        <div id="serviceStep" class="step" hidden>
+          <div class="stepBar">
+            <button id="backToSpeed" class="mini" aria-label="Volver">← Velocidad</button>
+            <div id="pickedSpeed" class="pill">Normal</div>
+          </div>
+
+          <div class="serviceGrid" role="group" aria-label="Servicio">
+            <button class="bubble serviceBubble" data-service="corte">Corte</button>
+            <button class="bubble serviceBubble" data-service="corte_barba">Corte + Barba</button>
+            <button class="bubble serviceBubble" data-service="corte_sellado">Corte + Sellado</button>
+            <button class="bubble serviceBubble" data-service="color">Color</button>
+            <button class="bubble serviceBubble" data-service="permanente">Permanente</button>
+          </div>
+        </div>
+
+        <div class="radialFoot">
+          <div class="muted">
+            Nota: Color y Permanente corren en paralelo. Se finalizan manualmente.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" hidden></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
